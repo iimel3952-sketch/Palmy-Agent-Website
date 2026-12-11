@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="Palmy Agent — one app with Palmy, WhatsApp, ChatGPT, Grok and Gemini modes, plus coding, Outlook and GitHub built in. By Palmy Flask LLC." />
+<link rel="icon" href="data:," />
+<title>Palmy Agent — One App, Every AI Mode</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#06050e;
+    --bg2:#0b0918;
+    --panel:#100d20;
+    --panel2:#151129;
+    --line:rgba(150,140,220,.16);
+    --ink:#f0eef9;
+    --muted:#a8a3c6;
+    --faint:#7c77a0;
+    --violet:#7c5cff;
+    --violet2:#9d7bff;
+    --teal:#1ec9d8;
+    --green:#3ddc97;
+    --amber:#ffc857;
+    --radius:18px;
+    --bottom-pad:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:16.5px;line-height:1.6;
+    padding-bottom:var(--bottom-pad);
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{font-family:"Sora",system-ui,sans-serif;line-height:1.15;margin:0}
+  p{margin:0}
+  a{color:var(--violet2)}
+  img{max-width:100%}
+  button,[role="button"],summary,a.btn{min-height:44px}
+  :focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:6px}
+
+  /* ---------- starfield ---------- */
+  .stars{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .stars i{position:absolute;border-radius:50%;background:#cfc8ff;opacity:.5}
+  .nebula{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(720px 480px at 88% -6%, rgba(124,92,255,.20), transparent 62%),
+      radial-gradient(640px 520px at -12% 34%, rgba(30,201,216,.08), transparent 60%),
+      radial-gradient(900px 700px at 55% 115%, rgba(90,40,180,.16), transparent 65%);
+  }
+  .wrap{position:relative;z-index:1;max-width:1160px;margin:0 auto;padding:0 20px}
+
+  /* ---------- nav ---------- */
+  header.nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);
+    background:rgba(6,5,14,.78);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1160px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:18px}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);font-family:"Sora";font-weight:700;font-size:1.06rem;min-height:44px}
+  .brand img{width:36px;height:36px;border-radius:10px}
+  .brand small{display:block;font-family:"Manrope";font-weight:600;font-size:.68rem;color:var(--faint);letter-spacing:.08em;text-transform:uppercase}
+  nav.links{margin-left:auto;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+  nav.links a{color:var(--muted);text-decoration:none;font-weight:600;font-size:.93rem;padding:10px 12px;border-radius:10px;display:inline-flex;align-items:center;min-height:44px}
+  nav.links a:hover{color:var(--ink);background:rgba(124,92,255,.12)}
+  @media(max-width:820px){ nav.links a:not(.nav-cta){display:none} }
+
+  /* ---------- buttons ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    padding:12px 22px;border-radius:13px;font-weight:800;font-size:.98rem;
+    text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;
+    transition:transform .15s ease, background .15s ease, border-color .15s ease}
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:linear-gradient(135deg,var(--violet),#5a34d6);color:#fff;box-shadow:0 8px 28px rgba(124,92,255,.35)}
+  .btn-primary:hover{background:linear-gradient(135deg,#8a6bff,#6640e0)}
+  .btn-ghost{background:rgba(124,92,255,.08);color:var(--ink);border-color:var(--line)}
+  .btn-ghost:hover{border-color:rgba(157,123,255,.5);background:rgba(124,92,255,.14)}
+  .btn-teal{background:var(--teal);color:#03252a}
+  .btn-teal:hover{background:#3fd6e4}
+  .btn-sm{padding:9px 16px;font-size:.9rem;border-radius:11px}
+  .nav-cta{background:linear-gradient(135deg,var(--violet),#5a34d6);color:#fff !important}
+
+  /* ---------- hero ---------- */
+  .hero{padding:64px 0 30px;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+  @media(max-width:920px){.hero{grid-template-columns:1fr;padding-top:40px;gap:36px}}
+  .pill{display:inline-flex;align-items:center;gap:8px;background:rgba(30,201,216,.1);
+    border:1px solid rgba(30,201,216,.3);color:#8fe6ee;border-radius:999px;
+    padding:6px 14px;font-size:.82rem;font-weight:700;letter-spacing:.02em}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+  .hero h1{font-size:clamp(2.4rem,5.4vw,3.9rem);font-weight:800;letter-spacing:-.02em;margin:20px 0 16px}
+  .hero h1 .grad{background:linear-gradient(92deg,var(--violet2),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .lede{color:var(--muted);font-size:1.13rem;max-width:34rem}
+  .hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 14px}
+  .hero-note{color:var(--faint);font-size:.9rem;max-width:32rem}
+  .store-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .store-chip{display:inline-flex;align-items:center;gap:8px;border:1px dashed rgba(150,140,220,.35);
+    color:var(--muted);border-radius:12px;padding:9px 14px;font-size:.86rem;font-weight:700;min-height:44px}
+  .store-chip b{color:var(--ink)}
+  .store-chip .soon{color:var(--amber);font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+
+  /* ---------- phone mockup ---------- */
+  .stage{display:flex;justify-content:center;position:relative}
+  .phone{width:min(320px,86vw);aspect-ratio:320/640;border-radius:44px;flex:none;
+    background:#0a0817;border:1px solid rgba(157,123,255,.35);
+    box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 8px #171233,0 0 90px rgba(124,92,255,.22);
+    padding:14px 13px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+  .phone .notch{width:96px;height:22px;background:#171233;border-radius:0 0 14px 14px;margin:-14px auto 8px}
+  .ph-top{display:flex;align-items:center;gap:9px;padding:2px 2px 10px}
+  .ph-top img{width:30px;height:30px;border-radius:9px}
+  .ph-top .t{font-family:"Sora";font-weight:700;font-size:.92rem}
+  .ph-top .s{font-size:.68rem;color:var(--faint);margin-top:-3px}
+  .ph-top .avatar{margin-left:auto;width:30px;height:30px;border-radius:50%;
+    background:linear-gradient(135deg,var(--violet),var(--teal));display:grid;place-items:center;
+    font-size:.72rem;font-weight:800;color:#fff}
+  .bubble{border-radius:16px;padding:10px 13px;font-size:.82rem;line-height:1.45;margin-bottom:9px;max-width:92%}
+  .bubble.bot{background:#1a1533;border:1px solid var(--line);border-bottom-left-radius:5px}
+  .bubble.me{background:linear-gradient(135deg,var(--violet),#5a34d6);color:#fff;margin-left:auto;border-bottom-right-radius:5px}
+  .bubble b{color:#cdbfff}.bubble.me b{color:#fff}
+  .chip-row{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px}
+  .mini-chip{font-size:.68rem;font-weight:700;border:1px solid var(--line);color:var(--muted);
+    border-radius:999px;padding:5px 10px;background:rgba(124,92,255,.07)}
+  .mini-chip.on{color:#0b2b30;background:var(--teal);border-color:var(--teal)}
+  .composer{margin-top:auto;display:flex;align-items:center;gap:8px;background:#171233;
+    border:1px solid var(--line);border-radius:999px;padding:7px 8px 7px 14px}
+  .composer .ph{color:var(--faint);font-size:.8rem;flex:1}
+  .composer .plus,.composer .mic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(124,92,255,.18);color:#cdbfff;font-size:1rem;flex:none}
+  .composer .send{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+    background:var(--violet);color:#fff;font-size:.85rem;flex:none}
+  .float-card{position:absolute;background:rgba(19,15,38,.92);border:1px solid var(--line);
+    border-radius:14px;padding:10px 14px;font-size:.8rem;font-weight:700;backdrop-filter:blur(8px);
+    display:flex;align-items:center;gap:9px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+  .float-card small{display:block;color:var(--faint);font-weight:600;font-size:.7rem}
+  .fc1{top:44%;left:-34px}.fc2{bottom:10%;right:-14px}
+  @media(max-width:640px){.float-card{display:none}}
+  .fc-ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+  .fc-ic svg{width:17px;height:17px}
+
+  /* ---------- sections ---------- */
+  section{padding:64px 0 8px}
+  .sec-head{max-width:44rem;margin-bottom:30px}
+  .sec-head h2{font-size:clamp(1.7rem,3.4vw,2.3rem);font-weight:800;letter-spacing:-.015em;margin-bottom:10px}
+  .sec-head p{color:var(--muted);font-size:1.03rem}
+
+  /* ---------- modes ---------- */
+  .mode-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+  .mode-tab{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--muted);
+    border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;font-size:.93rem;cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;min-height:44px}
+  .mode-tab .mdot{width:9px;height:9px;border-radius:50%}
+  .mode-tab[aria-selected="true"]{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--violet),#5a34d6)}
+  .mode-panel{display:grid;grid-template-columns:1fr 340px;gap:36px;align-items:center;
+    background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:24px;padding:34px}
+  @media(max-width:860px){.mode-panel{grid-template-columns:1fr;padding:24px}}
+  .mode-panel h3{font-size:1.45rem;margin-bottom:10px}
+  .mode-panel .desc{color:var(--muted);margin-bottom:18px;max-width:32rem}
+  .mode-points{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .mode-points li{display:flex;gap:11px;align-items:flex-start;color:#d9d5ef;font-size:.97rem}
+  .mode-points svg{width:19px;height:19px;flex:none;margin-top:3px;color:var(--teal)}
+  .mode-phone{display:flex;justify-content:center}
+  .mode-phone .phone{width:min(272px,80vw)}
+
+  /* ---------- features ---------- */
+  .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:920px){.feat-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:600px){.feat-grid{grid-template-columns:1fr}}
+  .feat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .feat .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:14px}
+  .feat .ic svg{width:23px;height:23px}
+  .feat h3{font-size:1.06rem;margin-bottom:7px}
+  .feat p{color:var(--muted);font-size:.94rem}
+  .tag{display:inline-block;margin-top:12px;font-size:.72rem;font-weight:800;letter-spacing:.05em;
+    text-transform:uppercase;border-radius:999px;padding:4px 10px}
+  .tag-live{background:rgba(61,220,151,.13);color:#7deab8;border:1px solid rgba(61,220,151,.35)}
+  .tag-soon{background:rgba(255,200,87,.12);color:#ffd97a;border:1px solid rgba(255,200,87,.35)}
+
+  /* ---------- design showcase ---------- */
+  .design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:820px){.design-grid{grid-template-columns:1fr}}
+  .design-card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px;
+    display:flex;flex-direction:column;align-items:center;text-align:center}
+  .design-card h3{font-size:1.2rem;margin:22px 0 8px}
+  .design-card p{color:var(--muted);font-size:.95rem;max-width:26rem}
+  .design-card .phone{width:min(262px,78vw)}
+  /* drawer mock */
+  .drawer{background:#0d0a1c;border-radius:14px;padding:12px;text-align:left;height:100%;display:flex;flex-direction:column}
+  .drawer .d-search{background:#1a1533;border-radius:10px;color:var(--faint);font-size:.76rem;padding:8px 11px;margin-bottom:12px}
+  .drawer .d-item{padding:8px 10px;border-radius:9px;font-size:.8rem;color:#d9d5ef;display:flex;gap:8px;align-items:center}
+  .drawer .d-item.sel{background:rgba(124,92,255,.22);color:#fff;font-weight:700}
+  .drawer .d-label{font-size:.64rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);padding:10px 10px 4px;font-weight:800}
+  .drawer .d-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:10px;display:flex;gap:9px;align-items:center;font-size:.8rem}
+  /* home mock */
+  .greet{font-family:"Sora";font-size:1.28rem;font-weight:700;line-height:1.25;margin:8px 2px 4px}
+  .greet span{background:linear-gradient(92deg,#8ab4ff,var(--violet2),#ff8ab0);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .greet-sub{color:var(--faint);font-size:.8rem;margin:0 2px 14px}
+  .sugg{display:grid;gap:8px;margin-bottom:12px}
+  .sugg div{background:#171233;border:1px solid var(--line);border-radius:13px;padding:10px 12px;font-size:.79rem;color:#d9d5ef}
+
+  /* ---------- steps ---------- */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  @media(max-width:920px){.steps{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .step .num{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--violet),#5a34d6);
+    color:#fff;font-family:"Sora";font-weight:800;display:grid;place-items:center;margin-bottom:14px}
+  .step h3{font-size:1.02rem;margin-bottom:7px}
+  .step p{color:var(--muted);font-size:.93rem}
+  .get-box{margin-top:22px;background:linear-gradient(160deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:24px;padding:30px;display:grid;
+    grid-template-columns:auto 1fr auto;gap:28px;align-items:center}
+  @media(max-width:820px){.get-box{grid-template-columns:1fr;text-align:center;justify-items:center}}
+  .get-box img.qr{width:168px;height:168px;border-radius:16px;background:#fff;padding:8px}
+  .get-box h3{font-size:1.3rem;margin-bottom:8px}
+  .get-box p{color:var(--muted);font-size:.96rem;max-width:30rem}
+  .exp-link{font-family:ui-monospace,Menlo,monospace;font-size:.78rem;color:#8fe6ee;word-break:break-all;
+    background:rgba(30,201,216,.07);border:1px solid rgba(30,201,216,.25);border-radius:10px;
+    padding:9px 12px;margin-top:14px;display:block;text-align:left}
+  .get-actions{display:flex;flex-direction:column;gap:10px;min-width:210px}
+  @media(max-width:820px){.get-actions{width:100%}}
+  .copied{color:var(--green);font-size:.85rem;font-weight:700;min-height:1.2em;text-align:center}
+
+  /* ---------- status table ---------- */
+  .status-list{display:grid;gap:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .status-row{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;
+    padding:16px 20px;background:var(--panel)}
+  .status-row + .status-row{border-top:1px solid var(--line)}
+  .status-row b{font-size:.99rem}
+  .status-row p{color:var(--muted);font-size:.88rem}
+  .badge{font-size:.74rem;font-weight:800;letter-spacing:.04em;border-radius:999px;padding:6px 12px;white-space:nowrap}
+  .badge-live{background:rgba(61,220,151,.13);color:#7deab8;border:1px solid rgba(61,220,151,.4)}
+  .badge-soon{background:rgba(255,200,87,.12);color:#ffd97a;border:1px solid rgba(255,200,87,.4)}
+
+  /* ---------- faq ---------- */
+  .faq{display:grid;gap:12px;max-width:820px}
+  .faq details{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .faq summary{cursor:pointer;list-style:none;padding:18px 20px;font-weight:800;font-family:"Sora";
+    font-size:1rem;display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:52px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary .chev{color:var(--violet2);font-size:1.25rem;transition:transform .2s;flex:none}
+  .faq details[open ] summary .chev{transform:rotate(45deg)}
+  .faq .a{padding:0 20px 19px;color:var(--muted);font-size:.96rem}
+
+  /* ---------- privacy / support ---------- */
+  .policy{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:34px;max-width:900px}
+  .policy h3{font-size:1.08rem;margin:24px 0 8px}
+  .policy h3:first-child{margin-top:0}
+  .policy p,.policy li{color:var(--muted);font-size:.96rem}
+  .policy ul{margin:6px 0 0;padding-left:20px;display:grid;gap:5px}
+  .policy .updated{color:var(--faint);font-size:.85rem;margin-top:26px}
+  .support-box{background:linear-gradient(135deg,rgba(124,92,255,.22),rgba(30,201,216,.1));
+    border:1px solid rgba(157,123,255,.35);border-radius:24px;padding:36px;text-align:center}
+  .support-box h2{font-size:1.8rem;margin-bottom:10px}
+  .support-box p{color:#cfcbea;max-width:34rem;margin:0 auto 22px}
+  .support-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+  footer{margin-top:80px;border-top:1px solid var(--line);padding:34px 0 calc(30px + var(--bottom-pad))}
+  .foot{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start;justify-content:space-between}
+  .foot .brand-col{max-width:22rem}
+  .foot p{color:var(--faint);font-size:.88rem;margin-top:10px}
+  .foot nav{display:flex;flex-direction:column;gap:4px}
+  .foot nav a{color:var(--muted);text-decoration:none;font-size:.92rem;font-weight:600;padding:6px 0;min-height:36px;display:inline-flex;align-items:center}
+  .foot nav a:hover{color:var(--ink)}
+  .foot h4{font-family:"Sora";font-size:.85rem;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin:0 0 8px}
+  .legal{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);color:var(--faint);font-size:.84rem;
+    display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="nebula" aria-hidden="true"></div>
+<div class="stars" id="stars" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top">
+      <img src="assets/app-icon.png" alt="Palmy Agent app icon — a purple flask" />
+      <span>Palmy Agent<small>by Palmy Flask LLC</small></span>
+    </a>
+    <nav class="links" aria-label="Page sections">
+      <a href="#modes">Modes</a>
+      <a href="#features">Features</a>
+      <a href="#design">Design</a>
+      <a href="#status">Status</a>
+      <a href="#faq">FAQ</a>
+      <a href="#privacy">Privacy</a>
+      <a class="nav-cta btn btn-sm" href="#get">Get the App</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+  <!-- ============ HERO ============ -->
+  <div class="hero">
+    <div>
+      <span class="pill"><span class="dot"></span> Live now in Expo Go preview</span>
+      <h1>One app.<br />Every AI mode.<br /><span class="grad">Your whole workflow.</span></h1>
+      <p class="lede">Palmy Agent is your personal AI command center. Chat with Palmy, switch into WhatsApp, ChatGPT, Grok or Gemini mode, write code, check Outlook and ship to GitHub — all from one app on your phone.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="exp://ilzh6nk-palmyflaskstudio-8081.exp.direct">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
+          Open in Expo Go
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/iimel3952-sketch/Palmy-Agent" target="_blank" rel="noopener">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.5v9"/><path d="M18 9.5c0 4.2-4.2 4.6-7.2 5.6"/></svg>
+          View on GitHub
+        </a>
+      </div>
+      <p class="hero-note">Free to try during preview testing. No account needed to look around the code — the full source lives on GitHub.</p>
+      <div class="store-row" aria-label="Store availability">
+        <span class="store-chip"><b>TestFlight</b> iOS beta <span class="soon">Coming soon</span></span>
+        <span class="store-chip"><b>App Store</b> iPhone <span class="soon">Coming soon</span></span>
+        <span class="store-chip"><b>Google Play</b> Android <span class="soon">Coming soon</span></span>
+      </div>
+    </div>
+
+    <div class="stage" aria-label="Preview of the Palmy Agent app home screen">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="ph-top">
+          <img src="assets/app-icon.png" alt="" />
+          <div><div class="t">Palmy Agent</div><div class="s">Gemini-style home</div></div>
+          <div class="avatar">P</div>
+        </div>
+        <div class="greet">Hey Ji,<br /><span>what are we building today?</span></div>
+        <p class="greet-sub">Ask anything — or switch modes below.</p>
+        <div class="sugg">
+          <div>💻 &nbsp;Build me a landing page for my store</div>
+          <div>✉️ &nbsp;Summarize my Outlook inbox</div>
+          <div>🚀 &nbsp;Push my latest changes to GitHub</div>
+        </div>
+        <div class="chip-row">
+          <span class="mini-chip on">Palmy</span>
+          <span class="mini-chip">WhatsApp</span>
+          <span class="mini-chip">ChatGPT</span>
+          <span class="mini-chip">Grok</span>
+          <span class="mini-chip">Gemini</span>
+        </div>
+        <div class="bubble bot">I can code, check your mail, and manage your repos. Attach a photo or file, or tap the mic and just talk.</div>
+        <div class="composer">
+          <span class="plus">+</span>
+          <span class="ph">Message Palmy…</span>
+          <span class="mic">🎙</span>
+          <span class="send">↑</span>
+        </div>
+      </div>
+      <div class="float-card fc1">
+        <span class="fc-ic" style="background:rgba(61,220,151,.15)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#3ddc97" stroke-width="2.2" stroke-linecap="round"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>
+        </span>
+        <span>Coding built in<small>Websites &amp; apps from a prompt</small></span>
+      </div>
+      <div class="float-card fc2">
+        <span class="fc-ic" style="background:rgba(30,201,216,.15)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#1ec9d8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a5 5 0 0 1 5 5v5a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5Z"/><path d="M5 11a7 7 0 0 0 14 0M12 19v3"/></svg>
+        </span>
+        <span>Voice &amp; attach<small>Talk, send photos &amp; files</small></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODES ============ -->
+  <section id="modes">
+    <div class="sec-head">
+      <h2>Five modes, one conversation</h2>
+      <p>Tap a mode to see what it does. Switch any time from the mode picker — your chat, tools and sign-in stay with you.</p>
+    </div>
+    <div class="mode-tabs" role="tablist" aria-label="App modes" id="modeTabs"></div>
+    <div class="mode-panel">
+      <div>
+        <h3 id="modeTitle"></h3>
+        <p class="desc" id="modeDesc"></p>
+        <ul class="mode-points" id="modePoints"></ul>
+      </div>
+      <div class="mode-phone">
+        <div class="phone" aria-hidden="true">
+          <div class="notch"></div>
+          <div class="ph-top">
+            <img src="assets/app-icon.png" alt="" />
+            <div><div class="t" id="mpMode">Palmy</div><div class="s" id="mpSub">Your everyday assistant</div></div>
+            <div class="avatar">P</div>
+          </div>
+          <div class="bubble me" id="mpUser"></div>
+          <div class="bubble bot" id="mpBot"></div>
+          <div class="chip-row" id="mpChips"></div>
+          <div class="composer">
+            <span class="plus">+</span><span class="ph">Message…</span>
+            <span class="mic">🎙</span><span class="send">↑</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FEATURES ============ -->
+  <section id="features">
+    <div class="sec-head">
+      <h2>What Palmy Agent does</h2>
+      <p>More than a chatbot. Palmy connects to the tools you already use, and every feature below is labeled honestly — live in the preview today, or on the way.</p>
+    </div>
+    <div class="feat-grid">
+      <article class="feat">
+        <div class="ic" style="background:rgba(124,92,255,.16)"><svg viewBox="0 0 24 24" fill="none" stroke="#9d7bff" stroke-width="2" stroke-linecap="round"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg></div>
+        <h3>Builds websites &amp; apps</h3>
+        <p>Describe what you want and Palmy writes the code — pages, apps and fixes — right from the chat, then helps you ship it.</p>
+        <span class="tag tag-live">Live in preview</span>
+      </article>
+      <article class="feat">
+        <div class="ic" style="background:rgba(30,201,216,.13)"><svg viewBox="0 0 24 24" fill="none" stroke="#1ec9d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+        <h3>Microsoft Outlook</h3>
+        <p>Read, search and draft email from your Outlook account without leaving the app. Sends always wait for your OK first.</p>
+        <span class="tag tag-live">Live in preview</span>
+      </article>
+      <article class="feat">
+        <div class="ic" style="background:rgba(240,238,249,.1)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.5v9"/><path d="M18 9.5c0 4.2-4.2 4.6-7.2 5.6"/></svg></div>
+        <h3>GitHub built in</h3>
+        <p>Sign in with GitHub to browse repos, review code and push updates. The full Palmy Agent source is public on GitHub.</p>
+        <span class="tag tag-live">Live in preview</span>
+      </article>
+      <article class="feat">
+        <div class="ic" style="background:rgba(255,138,176,.13)"><svg viewBox="0 0 24 24" fill="none" stroke="#ff8ab0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></div>
+        <h3>Attach photos &amp; files</h3>
+        <p>Send a photo or a file straight into the chat and ask about it — a screenshot to fix, a document to summarize, a picture to describe.</p>
+        <span class="tag tag-live">Live in preview</span>
+      </article>
+      <article class="feat">
+        <div class="ic" style="background:rgba(61,220,151,.12)"><svg viewBox="0 0 24 24" fill="none" stroke="#3ddc97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a5 5 0 0 1 5 5v5a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5Z"/><path d="M5 11a7 7 0 0 0 14 0M12 19v3"/></svg></div>
+        <h3>Voice mic &amp; transcription</h3>
+        <p>Too busy to type? Hold the mic and talk — Palmy transcribes your voice and answers, hands-free style.</p>
+        <span class="tag tag-live">Live in preview</span>
+      </article>
+      <article class="feat">
+        <div class="ic" style="background:rgba(255,200,87,.12)"><svg viewBox="0 0 24 24" fill="none" stroke="#ffc857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6"/></svg></div>
+        <h3>Private unlock</h3>
+        <p>The app locks behind your device unlock so your chats stay yours. The Expo Go preview uses your passcode; true Face ID unlock arrives with the native store build.</p>
+        <span class="tag tag-soon">Face ID with store build</span>
+      </article>
+      <article class="feat">
+        <div class="ic" style="background:rgba(138,180,255,.13)"><svg viewBox="0 0 24 24" fill="none" stroke="#8ab4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></div>
+        <h3>Plugins in the + menu</h3>
+        <p>Extra powers live where you'd expect — in the composer's + menu, ChatGPT-style. Attach, plug in tools, and keep the chat clean.</p>
+        <span class="tag tag-live">Live in preview</span>
+      </article>
+      <article class="feat">
+        <div class="ic" style="background:rgba(157,123,255,.14)"><svg viewBox="0 0 24 24" fill="none" stroke="#9d7bff" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></div>
+        <h3>Home-screen widget</h3>
+        <p>A widget that puts Palmy one tap away from your home screen. Widgets need a native build, so this one ships with the TestFlight / store release.</p>
+        <span class="tag tag-soon">Coming with native build</span>
+      </article>
+      <article class="feat">
+        <div class="ic" style="background:rgba(30,201,216,.13)"><svg viewBox="0 0 24 24" fill="none" stroke="#1ec9d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></div>
+        <h3>Your sign-in, your choice</h3>
+        <p>Create an account with email, or sign in with GitHub — your login is saved so you stay signed in. Google sign-in is on the login screen and its connection is being finished now.</p>
+        <span class="tag tag-live">Email &amp; GitHub live</span>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ DESIGN ============ -->
+  <section id="design">
+    <div class="sec-head">
+      <h2>Designed like the apps you already know</h2>
+      <p>Palmy Agent borrows the best of both worlds: a ChatGPT-style drawer for your chats, and a Gemini-style home that greets you and suggests what to do next.</p>
+    </div>
+    <div class="design-grid">
+      <article class="design-card">
+        <div class="phone" aria-hidden="true">
+          <div class="notch"></div>
+          <div class="drawer">
+            <div class="d-search">🔍 &nbsp;Search chats</div>
+            <div class="d-label">Modes</div>
+            <div class="d-item sel">🧪 Palmy</div>
+            <div class="d-item">💬 WhatsApp mode</div>
+            <div class="d-item">✦ ChatGPT mode</div>
+            <div class="d-item">𝕏 Grok mode</div>
+            <div class="d-item">✧ Gemini mode</div>
+            <div class="d-label">Recent chats</div>
+            <div class="d-item">Store landing page build</div>
+            <div class="d-item">Outlook inbox summary</div>
+            <div class="d-item">GitHub push — v1.0 fixes</div>
+            <div class="d-foot">
+              <span class="avatar" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--teal));display:grid;place-items:center;font-size:.68rem;font-weight:800;color:#fff">P</span>
+              Palmy Flask Studio
+            </div>
+          </div>
+        </div>
+        <h3>ChatGPT-style drawer</h3>
+        <p>Swipe in from the left for your modes, recent chats and account — the layout ChatGPT users already have in muscle memory.</p>
+      </article>
+      <article class="design-card">
+        <div class="phone" aria-hidden="true">
+          <div class="notch"></div>
+          <div class="ph-top">
+            <img src="assets/app-icon.png" alt="" />
+            <div style="text-align:left"><div class="t">Palmy Agent</div><div class="s">Home</div></div>
+            <div class="avatar">P</div>
+          </div>
+          <div style="text-align:left">
+            <div class="greet">Hello, Palmy<br /><span>How can I help?</span></div>
+            <p class="greet-sub">Suggestions update with what you work on.</p>
+            <div class="sugg">
+              <div>🎨 &nbsp;Design a poster for the truck show</div>
+              <div>📊 &nbsp;Break down this week's card prices</div>
+              <div>🎵 &nbsp;Write a Texas country hook</div>
+              <div>✈️ &nbsp;Plan a weekend in Nashville</div>
+            </div>
+          </div>
+          <div class="composer">
+            <span class="plus">+</span><span class="ph">Ask Palmy anything…</span>
+            <span class="mic">🎙</span><span class="send">↑</span>
+          </div>
+        </div>
+        <h3>Gemini-style home</h3>
+        <p>A friendly gradient greeting, smart suggestion cards, and one clean composer with + plugins, voice and send — nothing in your way.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ GET THE APP ============ -->
+  <section id="get">
+    <div class="sec-head">
+      <h2>Get the app in about a minute</h2>
+      <p><b>Windows:</b> download <a href="https://github.com/iimel3952-sketch/Palmy-Agent/releases/latest" target="_blank" rel="noopener">Palmy-Agent.exe</a> from the latest release — one file, double-click to open. Chat needs the Palmy backend running (no public backend yet), the app says so honestly instead of faking replies.</p>
+      <p>Palmy Agent is in preview testing on iPhone through Expo Go — the same way the team tests it every day. Store releases follow once testing wraps up.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3>Install Expo Go</h3><p>Grab the free Expo Go app from the App Store on your iPhone. It's the preview player for apps like Palmy Agent.</p></div>
+      <div class="step"><div class="num">2</div><h3>Open the Palmy link</h3><p>Tap “Open in Expo Go” on this page, or point your iPhone camera at the QR code below. Palmy Agent loads right away.</p></div>
+      <div class="step"><div class="num">3</div><h3>Create your account</h3><p>Sign up with your email or continue with GitHub. Your login is saved, so you're in with one tap next time.</p></div>
+      <div class="step"><div class="num">4</div><h3>Start asking</h3><p>Chat, talk, attach a photo, or ask Palmy to build something. Switch modes any time from the drawer.</p></div>
+    </div>
+    <div class="get-box">
+      <img class="qr" src="assets/expo-qr.png" alt="QR code that opens Palmy Agent in Expo Go" />
+      <div>
+        <h3>Scan to open Palmy Agent</h3>
+        <p>Point your iPhone camera at the code, or use the direct Expo link. On a computer? Copy the link and send it to your phone.</p>
+        <code class="exp-link">exp://ilzh6nk-palmyflaskstudio-8081.exp.direct</code>
+      </div>
+      <div class="get-actions">
+        <a class="btn btn-primary" href="exp://ilzh6nk-palmyflaskstudio-8081.exp.direct">Open in Expo Go</a>
+        <button class="btn btn-ghost" type="button" id="copyBtn">Copy the link</button>
+        <span class="copied" id="copyMsg" role="status" aria-live="polite"></span>
+        <a class="btn btn-ghost" href="https://github.com/iimel3952-sketch/Palmy-Agent" target="_blank" rel="noopener">Get it from GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STATUS ============ -->
+  <section id="status">
+    <div class="sec-head">
+      <h2>Where things stand — honestly</h2>
+      <p>No fake store buttons, no made-up release dates. Here's exactly what's live today and what's still being built.</p>
+    </div>
+    <div class="status-list">
+      <div class="status-row"><div><b>Expo Go preview (iPhone)</b><p>Full app — all five modes, coding, Outlook, GitHub, voice, attach. This is how you get it today.</p></div><span class="badge badge-live">Live now</span></div>
+      <div class="status-row"><div><b>Email + GitHub sign-in</b><p>Accounts work and stay signed in between sessions.</p></div><span class="badge badge-live">Live now</span></div>
+      <div class="status-row"><div><b>Google sign-in</b><p>The button is on the login screen; the connection behind it is being finished.</p></div><span class="badge badge-soon">In progress</span></div>
+      <div class="status-row"><div><b>TestFlight beta</b><p>Needs the native (EAS) build and App Store Connect setup — next milestone.</p></div><span class="badge badge-soon">Coming soon</span></div>
+      <div class="status-row"><div><b>App Store &amp; Google Play</b><p>Public store releases come after beta testing. Android follows iPhone.</p></div><span class="badge badge-soon">Coming soon</span></div>
+      <div class="status-row"><div><b>Face ID unlock &amp; home-screen widget</b><p>Both need the native build, so they land with the TestFlight release.</p></div><span class="badge badge-soon">Coming soon</span></div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section id="faq">
+    <div class="sec-head">
+      <h2>Questions, answered</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>What is Palmy Agent?<span class="chev">+</span></summary>
+        <div class="a">It's a mobile AI assistant app by Palmy Flask LLC. One app gives you five AI modes — Palmy, WhatsApp, ChatGPT, Grok and Gemini styles — plus real tools: it can write code, work with your Outlook email and your GitHub repos, take voice input, and read photos and files you attach.</div>
+      </details>
+      <details>
+        <summary>How do I get the app right now?<span class="chev">+</span></summary>
+        <div class="a">Install the free Expo Go app on your iPhone, then tap “Open in Expo Go” above or scan the QR code. Palmy Agent opens inside Expo Go — no App Store needed during preview testing. TestFlight, App Store and Google Play releases are coming later; this page will link them the day they're real.</div>
+      </details>
+      <details>
+        <summary>Is it free?<span class="chev">+</span></summary>
+        <div class="a">Yes — the preview is free to use while it's in testing. There's no price list and nothing to buy in the app today. If that ever changes, it'll be posted here first.</div>
+      </details>
+      <details>
+        <summary>Which phones does it work on?<span class="chev">+</span></summary>
+        <div class="a">The preview is tested on iPhone through Expo Go. An Android version is planned for the Google Play release. The app is built with React Native + Expo, so the same codebase powers both.</div>
+      </details>
+      <details>
+        <summary>How do I sign in?<span class="chev">+</span></summary>
+        <div class="a">Email sign-up and GitHub sign-in are live, and your login is saved so you don't have to sign in every time. Google sign-in is visible on the login screen and is being connected now. Connecting Outlook and GitHub lets Palmy act on your mail and repos — always with your approval before anything is sent or pushed.</div>
+      </details>
+      <details>
+        <summary>Can it really write code and use my email?<span class="chev">+</span></summary>
+        <div class="a">Yes. Ask it to build a page or an app and it writes the code in the chat. With Outlook connected it can read and draft your email; with GitHub connected it can work with your repos. Actions that send or publish anything ask you first.</div>
+      </details>
+      <details>
+        <summary>Who makes Palmy Agent?<span class="chev">+</span></summary>
+        <div class="a">Palmy Flask LLC — the studio behind Palmy Flask and Truck Hour. Support is a real inbox: <a href="mailto:palmyflask@outlook.com">palmyflask@outlook.com</a>.</div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ PRIVACY ============ -->
+  <section id="privacy">
+    <div class="sec-head">
+      <h2>Privacy Policy</h2>
+      <p>Plain language, no fine-print games. This policy covers the Palmy Agent app and this website.</p>
+    </div>
+    <div class="policy">
+      <h3>Who we are</h3>
+      <p>Palmy Agent is made by Palmy Flask LLC (“Palmy Flask”, “we”). Questions about privacy go to <a href="mailto:palmyflask@outlook.com">palmyflask@outlook.com</a>.</p>
+      <h3>What the app collects</h3>
+      <ul>
+        <li><b>Account info</b> — your email address and sign-in provider (email, GitHub, or Google when enabled) so you can log in and stay logged in.</li>
+        <li><b>Your chats and attachments</b> — messages you send, plus photos, files and voice recordings you choose to attach or dictate, so the AI can answer you.</li>
+        <li><b>Connected accounts</b> — if you connect Outlook or GitHub, the app accesses that data only to do what you ask (read mail, draft replies, work with repos).</li>
+        <li><b>Basic device info</b> — app version and crash details used to fix bugs.</li>
+      </ul>
+      <h3>How it's used</h3>
+      <p>Your messages are sent to the AI model behind the mode you're using so it can generate a reply. Connected-account data is used only for the task you requested. We do not sell your personal data, and we do not use your chats to advertise to you.</p>
+      <h3>Sharing</h3>
+      <p>Data is shared only with the services needed to run the app — the AI provider for the mode you picked, and Microsoft or GitHub when you use those connected features and approve the action. Nothing is sent anywhere else.</p>
+      <h3>Your control</h3>
+      <ul>
+        <li>Disconnect Outlook or GitHub any time in Settings.</li>
+        <li>Ask us to delete your account and chat data by emailing support — we'll confirm when it's done.</li>
+        <li>The app lock keeps your chats private on a shared or lost phone.</li>
+      </ul>
+      <h3>Children</h3>
+      <p>Palmy Agent is not directed at children under 13, and we don't knowingly collect their data.</p>
+      <h3>Changes</h3>
+      <p>If this policy changes, the new version will be posted on this page with a fresh date below.</p>
+      <p class="updated">Palmy Flask LLC · Last updated December 11, 2026</p>
+    </div>
+  </section>
+
+  <!-- ============ SUPPORT ============ -->
+  <section id="support">
+    <div class="support-box">
+      <h2>Need a hand?</h2>
+      <p>Stuck installing, found a bug, or want a feature? Email support and a real person from Palmy Flask Studio will get back to you. Developers can also open an issue on GitHub.</p>
+      <div class="support-actions">
+        <a class="btn btn-teal" href="mailto:palmyflask@outlook.com?subject=Palmy%20Agent%20support">Email palmyflask@outlook.com</a>
+        <a class="btn btn-ghost" href="https://github.com/iimel3952-sketch/Palmy-Agent/issues" target="_blank" rel="noopener">Open a GitHub issue</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="brand-col">
+        <a class="brand" href="#top">
+          <img src="assets/app-icon.png" alt="" />
+          <span>Palmy Agent<small>by Palmy Flask LLC</small></span>
+        </a>
+        <p>One app with Palmy, WhatsApp, ChatGPT, Grok and Gemini modes — plus coding, Outlook and GitHub. In preview now on Expo Go.</p>
+      </div>
+      <nav aria-label="Explore">
+        <h4>Explore</h4>
+        <a href="#modes">Modes</a>
+        <a href="#features">Features</a>
+        <a href="#design">Design</a>
+        <a href="#get">Get the App</a>
+      </nav>
+      <nav aria-label="Help">
+        <h4>Help</h4>
+        <a href="#faq">FAQ</a>
+        <a href="#status">Release status</a>
+        <a href="#privacy">Privacy Policy</a>
+        <a href="mailto:palmyflask@outlook.com">Support email</a>
+      </nav>
+      <nav aria-label="Project">
+        <h4>Project</h4>
+        <a href="https://github.com/iimel3952-sketch/Palmy-Agent" target="_blank" rel="noopener">GitHub repository</a>
+        <a href="https://github.com/iimel3952-sketch/Palmy-Agent/releases/latest" target="_blank" rel="noopener">Releases</a>
+        <a href="exp://ilzh6nk-palmyflaskstudio-8081.exp.direct">Open in Expo Go</a>
+      </nav>
+    </div>
+    <div class="legal">
+      <span>© 2026 Palmy Flask LLC. All rights reserved.</span>
+      <span>ChatGPT, Grok, Gemini and WhatsApp are names of their respective owners; Palmy Agent's modes describe answer styles and integrations, and this site is not affiliated with OpenAI, xAI, Google or Meta.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  /* starfield */
+  (function(){
+    var box = document.getElementById('stars');
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < 110; i++){
+      var s = document.createElement('i');
+      var size = Math.random() < .85 ? 2 : 3;
+      s.style.width = size + 'px'; s.style.height = size + 'px';
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.top = (Math.random() * 100) + '%';
+      s.style.opacity = (0.15 + Math.random() * 0.5).toFixed(2);
+      frag.appendChild(s);
+    }
+    box.appendChild(frag);
+  })();
+
+  /* modes */
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  var MODES = [
+    {
+      id:'palmy', name:'Palmy', color:'#7c5cff', sub:'Your everyday assistant',
+      title:'Palmy mode — the home assistant',
+      desc:'The default Palmy personality: friendly, direct, and wired into everything — coding, Outlook, GitHub, voice and attachments all work right here.',
+      points:['Full tool access: code, email, repos, files','Voice replies and transcription built in','Remembers your projects and style'],
+      user:'Build me a product page for the shop.',
+      bot:'On it — page drafted, styled and ready. Want me to push it to GitHub too?',
+      chips:['Code','Outlook','GitHub']
+    },
+    {
+      id:'whatsapp', name:'WhatsApp', color:'#25d366', sub:'Chat like you text',
+      title:'WhatsApp mode — Palmy in your messages',
+      desc:'Palmy also lives on WhatsApp. Message the Palmy number and it answers, helps and handles tasks in the same thread you already text in — sends go out directly, no pop-ups.',
+      points:['Chat with Palmy 1-to-1 on WhatsApp','Same brain, same projects, new front door','Great for quick asks on the go'],
+      user:'Palmy, check my views today.',
+      bot:'Done — your latest stats are in. Truck Hour is up this week. Want the full breakdown?',
+      chips:['WhatsApp','Quick asks']
+    },
+    {
+      id:'chatgpt', name:'ChatGPT', color:'#10a37f', sub:'Familiar ChatGPT style',
+      title:'ChatGPT mode — the familiar feel',
+      desc:'Prefer the ChatGPT way of answering? This mode replies in that style, with the ChatGPT-style drawer and plugins in the + menu you already know.',
+      points:['ChatGPT-style answers and formatting','Plugins live in the + menu','Drawer layout matches what you know'],
+      user:'Explain this error like I\'m five.',
+      bot:'Your code asked the computer for something that isn\'t there — like opening an empty drawer. Here\'s the fix…',
+      chips:['Plugins','Drawer UI']
+    },
+    {
+      id:'grok', name:'Grok', color:'#e7e9ea', sub:'Sharp and unfiltered',
+      title:'Grok mode — sharp, fast, a little bold',
+      desc:'Grok mode answers with xAI\'s edge: quick, witty and straight to the point. Same tools underneath — different voice on top.',
+      points:['Direct, no-fluff answers','Good for brainstorming and hot takes','Full tool access stays on'],
+      user:'Give it to me straight: is this price fair?',
+      bot:'Straight answer: it\'s 12% over market. Here\'s the math, and what I\'d offer instead.',
+      chips:['Direct','Brainstorm']
+    },
+    {
+      id:'gemini', name:'Gemini', color:'#8ab4ff', sub:'Google-style smarts',
+      title:'Gemini mode — the helpful home',
+      desc:'Gemini mode pairs Google-style answers with the Gemini-style home screen: gradient greeting, smart suggestions, and deep help on research-y questions.',
+      points:['Gemini-style home with suggestions','Strong at summaries and research','Powers the voice transcription'],
+      user:'Summarize my inbox in one paragraph.',
+      bot:'Three things need you today: a sponsor reply, a shipping update, and one invoice. The rest can wait.',
+      chips:['Summaries','Research']
+    }
+  ];
+
+  var tabsEl = document.getElementById('modeTabs');
+  var titleEl = document.getElementById('modeTitle');
+  var descEl = document.getElementById('modeDesc');
+  var pointsEl = document.getElementById('modePoints');
+  var mpMode = document.getElementById('mpMode');
+  var mpSub = document.getElementById('mpSub');
+  var mpUser = document.getElementById('mpUser');
+  var mpBot = document.getElementById('mpBot');
+  var mpChips = document.getElementById('mpChips');
+
+  function selectMode(idx){
+    var m = MODES[idx];
+    var tabs = tabsEl.querySelectorAll('.mode-tab');
+    for (var i = 0; i < tabs.length; i++){
+      tabs[i].setAttribute('aria-selected', i === idx ? 'true' : 'false');
+    }
+    titleEl.textContent = m.title;
+    descEl.textContent = m.desc;
+    pointsEl.innerHTML = '';
+    m.points.forEach(function(p){
+      var li = document.createElement('li');
+      li.innerHTML = CHECK + '<span></span>';
+      li.querySelector('span').textContent = p;
+      pointsEl.appendChild(li);
+    });
+    mpMode.textContent = m.name + ' mode';
+    mpSub.textContent = m.sub;
+    mpUser.textContent = m.user;
+    mpBot.textContent = m.bot;
+    mpChips.innerHTML = '';
+    m.chips.forEach(function(c, i){
+      var s = document.createElement('span');
+      s.className = 'mini-chip' + (i === 0 ? ' on' : '');
+      s.textContent = c;
+      mpChips.appendChild(s);
+    });
+  }
+
+  MODES.forEach(function(m, idx){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mode-tab';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+    var dot = document.createElement('span');
+    dot.className = 'mdot';
+    dot.style.background = m.color;
+    b.appendChild(dot);
+    b.appendChild(document.createTextNode(m.name));
+    b.addEventListener('click', function(){ selectMode(idx); });
+    tabsEl.appendChild(b);
+  });
+  selectMode(0);
+
+  /* copy expo link */
+  var copyBtn = document.getElementById('copyBtn');
+  var copyMsg = document.getElementById('copyMsg');
+  var EXP_LINK = 'exp://ilzh6nk-palmyflaskstudio-8081.exp.direct';
+  copyBtn.addEventListener('click', function(){
+    function done(){ copyMsg.textContent = 'Copied — paste it in Expo Go or send it to your phone.'; }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = EXP_LINK; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch(e){ copyMsg.textContent = EXP_LINK; }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(EXP_LINK).then(done, fallback);
+    } else { fallback(); }
+  });
+</script>
+</body>
+</html>
